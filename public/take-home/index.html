@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Take Gavel Home</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0d0e11; color: #f1ede4; font: 17px/1.5 -apple-system, system-ui, "Segoe UI", sans-serif; }
+main { max-width: 560px; margin: 0 auto; padding: 28px 20px 48px; }
+.eyebrow { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #e9b44c; margin: 0 0 8px; }
+h1 { font-size: 34px; line-height: 1.05; margin: 0 0 10px; text-transform: uppercase; text-wrap: balance; }
+p { margin: 0 0 16px; } .muted { color: #a8a499; font-size: 15px; }
+ol { padding-left: 1.2em; margin: 0 0 20px; } li { margin-bottom: 8px; }
+button, a.btn { display: block; width: 100%; padding: 16px; margin: 0 0 12px; border-radius: 10px; border: 1px solid #e9b44c; font: 600 17px/1 inherit; text-align: center; text-decoration: none; cursor: pointer; }
+#copy { background: #e9b44c; color: #171204; } a.btn { background: transparent; color: #e9b44c; }
+pre { background: #16181d; border: 1px solid #2c3038; border-radius: 10px; padding: 14px; font: 12px/1.45 ui-monospace, Menlo, monospace; white-space: pre-wrap; word-break: break-word; max-height: 300px; overflow: auto; margin: 0 0 20px; }
+img { height: 28px; opacity: .9; } .co { display: flex; align-items: center; gap: 12px; color: #a8a499; } .co .sd-logo { height: 44px; opacity: 1; }
+</style></head><body><main>
+<p class="eyebrow">Forge Superdebate</p>
+<h1>Take Gavel home</h1>
+<p>Ten debate opponents, three rounds, a live score. It runs inside any AI assistant you already use.</p>
+<ol>
+  <li><b>Copy the file</b> with the button below.</li>
+  <li><b>Open your AI assistant</b> (Claude, ChatGPT, Gemini or Grok) and start a new chat.</li>
+  <li><b>Paste and send.</b> Gavel asks where you stand on AI. Answer, then say &ldquo;fight&rdquo;.</li>
+</ol>
+<button id="copy">Copy the Gavel file</button>
+<a class="btn" href="gavel.md" download="gavel.md">Download gavel.md</a>
+<p class="muted">Copy or download it now. This page comes from a laptop at the event and stops working when you leave the room.</p>
+<p class="muted">Try saying: objection &middot; my turn &middot; switch sides &middot; call a witness &middot; finish me &middot; rematch. Voice mode works too.</p>
+<pre id="md">Loading&hellip;</pre>
+<p class="co"><img src="/brand/forge-wordmark-reversed.png" alt="Forge"><span>&times;</span><img class="sd-logo" src="/brand/superdebate-logo.png" alt="Superdebate" onerror="this.previousElementSibling.remove(); this.remove()"></p>
+</main><script>
+const pre = document.getElementById('md'), btn = document.getElementById('copy');
+fetch('gavel.md').then((r) => r.text()).then((t) => { pre.textContent = t; });
+btn.onclick = async () => {
+  const t = pre.textContent;
+  try { await navigator.clipboard.writeText(t); }
+  catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); } catch {} }
+  btn.textContent = 'Copied. Now paste it into your AI assistant.';
+};
+</script></body></html>

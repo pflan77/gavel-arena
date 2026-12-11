@@ -1,0 +1,11 @@
+{
+  "name": "gavel-arena",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.mjs",
+    "portraits": "node scripts/generate-portraits.mjs",
+    "voices": "node scripts/list-voices.mjs",
+    "test": "node scripts/smoke.mjs"
+  }
+}

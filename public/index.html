@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gavel Arena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Chakra+Petch:wght@400;600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app" data-screen="welcome">
+
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">GAVEL ARENA</span><span class="brand-by"><img src="brand/forge-wordmark-reversed.png" alt="Forge"><span class="x">&times;</span><img class="sd-logo" src="brand/superdebate-logo.png" alt="Superdebate" onerror="this.previousElementSibling.remove(); this.remove()"></span></div>
+    <div class="top-actions">
+      <span id="mockTag" class="tag warn" hidden>MOCK MODE: no xAI key</span>
+      <button id="btnSound" class="ghost" aria-pressed="true" title="Sound effects">SFX ON</button>
+      <button id="btnFull" class="ghost" title="Full-screen projector mode">PROJECTOR</button>
+    </div>
+  </header>
+
+  <!-- 1. WELCOME -->
+  <section class="screen" id="s-welcome">
+    <div class="welcome-grid">
+      <div class="welcome-copy">
+        <p class="eyebrow">Forge Superdebate · Chicago</p>
+        <h1>Pick a fight<br>with a better<br>argument.</h1>
+        <p class="lede">Say where you stand on AI. We match you with the one opponent, out of ten, built to take that exact view apart. Three rounds, about five minutes.</p>
+        <fieldset class="choice" id="difficulty">
+          <legend>Difficulty</legend>
+          <label><input type="radio" name="difficulty" value="casual"><span><b>Casual</b><i>A friendly spar.</i></span></label>
+          <label><input type="radio" name="difficulty" value="contender" checked><span><b>Contender</b><i>The real arguments.</i></span></label>
+          <label><input type="radio" name="difficulty" value="boss"><span><b>Final Boss</b><i>Smarter, never meaner.</i></span></label>
+        </fieldset>
+        <fieldset class="choice small" id="mode">
+          <legend>Match length</legend>
+          <label><input type="radio" name="mode" value="lightning"><span><b>Lightning</b><i>1 round</i></span></label>
+          <label><input type="radio" name="mode" value="standard" checked><span><b>Standard</b><i>3 rounds</i></span></label>
+          <label><input type="radio" name="mode" value="extended"><span><b>Extended</b><i>5 rounds</i></span></label>
+        </fieldset>
+        <div class="row">
+          <button class="primary big" id="btnEnter">ENTER THE ARENA</button>
+          <button class="ghost" id="btnRosterWelcome">Choose your opponent</button>
+          <button class="ghost gold" data-go="home">Take Gavel Home</button>
+          <button class="ghost" id="btnHandsWelcome" aria-pressed="true" title="The mic opens by itself whenever it is the player's turn and sends when they stop talking">Hands-free: on</button>
+        </div>
+        <p class="fine">This app does not save your voice or your words. Audio goes to xAI to be transcribed and the match is wiped when it ends.</p>
+      </div>
+      <div class="welcome-wall" id="wall" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- 1b. HOW TO PLAY -->
+  <section class="screen" id="s-howto">
+    <div class="howto">
+      <p class="eyebrow">How to play</p>
+      <h2>Argue out loud. Win on points.</h2>
+      <div class="howto-grid">
+        <ol class="howto-steps">
+          <li><b>Say where you stand.</b> One or two sentences. We pick the opponent built to beat that view.</li>
+          <li><b>Talk when the red LISTENING sign is on.</b> Stop talking and it sends itself.</li>
+          <li><b>Make a claim and give a reason.</b> Reasons, examples and catching a mistake score. Volume and repeating yourself don't.</li>
+          <li><b>Three rounds, about five minutes.</b> A referee scores both sides the same way. Saying "I'm not sure" or changing your mind never costs points.</li>
+        </ol>
+        <div class="howto-moves">
+          <p class="howto-sub">Say these any time</p>
+          <dl>
+            <dt>"Objection"</dt><dd>They must defend or take back their last claim. Twice per match.</dd>
+            <dt>"My turn"</dt><dd>You ask the questions for two exchanges.</dd>
+            <dt>"Switch sides"</dt><dd>You each argue the other position.</dd>
+            <dt>"Call a witness"</dt><dd>A second fighter weighs in.</dd>
+            <dt>"Finish me"</dt><dd>Their strongest argument, right now.</dd>
+            <dt>"Stop"</dt><dd>Ends the match and shows the score.</dd>
+          </dl>
+        </div>
+      </div>
+      <div class="row">
+        <button class="primary big" id="btnReady">I'M READY</button>
+        <button class="ghost" data-go="welcome">Back</button>
+        <span class="howto-tip">or say "ready" · press space</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. STANCE -->
+  <section class="screen" id="s-stance">
+    <div class="stance">
+      <p class="eyebrow" id="stanceEyebrow">Step 1 of 1</p>
+      <h2>Where do you actually stand on AI?</h2>
+      <p class="lede">One or two sentences. Any other topic works too. Tap the button, talk, and it sends when you stop.</p>
+      <canvas class="wave" id="waveStance" width="900" height="120"></canvas>
+      <p class="heard" id="stanceHeard" aria-live="polite"></p>
+      <div class="talk-row">
+        <button class="talk" id="talkStance"><span class="talk-dot"></span><span class="talk-label">TAP TO TALK</span><kbd>space</kbd></button>
+      </div>
+      <form class="typed" id="stanceForm">
+        <label for="stanceText">or type it</label>
+        <input id="stanceText" type="text" maxlength="400" autocomplete="off" placeholder="AI is overhyped and mostly makes work worse…">
+        <button class="primary" type="submit">Find my opponent</button>
+      </form>
+      <button class="ghost" data-go="welcome">Back</button>
+    </div>
+  </section>
+
+  <!-- 3. REVEAL -->
+  <section class="screen" id="s-reveal">
+    <div class="reveal">
+      <p class="eyebrow flash">A new challenger</p>
+      <div class="reveal-card">
+        <div class="portrait xl" id="revealPortrait"></div>
+        <div class="reveal-info">
+          <p class="vs">YOU <b>VS</b></p>
+          <h2 id="revealName"></h2>
+          <p class="title" id="revealTitle"></p>
+          <dl>
+            <dt>Specialty</dt><dd id="revealSpec"></dd>
+            <dt>Signature move</dt><dd><b id="revealMove"></b> <span id="revealMoveDesc"></span></dd>
+            <dt>The fight</dt><dd id="revealTopic"></dd>
+          </dl>
+          <p class="reveal-line" id="revealLine"></p>
+          <div class="row">
+            <button class="primary big" id="btnFight">FIGHT</button>
+            <button class="ghost" id="btnSomeone">Someone else</button>
+            <button class="ghost" id="btnRandom">Random</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROSTER -->
+  <section class="screen" id="s-roster">
+    <div class="roster-wrap">
+      <p class="eyebrow">Choose your opponent</p>
+      <h2>10 opponents. 10 worldviews.</h2>
+      <div class="roster" id="roster"></div>
+      <button class="ghost" id="btnRosterBack">Back</button>
+    </div>
+  </section>
+
+  <!-- 4. ARENA -->
+  <section class="screen" id="s-arena">
+    <div class="hud">
+      <div class="bar-side human">
+        <div class="bar-head"><span class="who">YOU</span><span class="pts" id="ptsHuman">0</span></div>
+        <div class="bar"><i id="barHuman"></i></div>
+        <span class="bar-cap">argument integrity</span>
+      </div>
+      <div class="round-chip"><b id="roundNo">ROUND 1</b><span id="roundName">Opening Clash</span><div class="pips" id="pips"></div></div>
+      <div class="bar-side ai">
+        <div class="bar-head"><span class="pts" id="ptsAi">0</span><span class="who" id="aiWho">OPPONENT</span></div>
+        <div class="bar"><i id="barAi"></i></div>
+        <span class="bar-cap">argument integrity</span>
+      </div>
+    </div>
+    <p class="topic"><span>THE FIGHT</span> <q id="arenaTopic"></q> <em id="switchedTag" hidden>SIDES SWITCHED</em></p>
+
+    <div class="stage">
+      <div class="fighter">
+        <div class="portrait hero" id="arenaPortrait"></div>
+        <div class="nameplate"><b id="arenaName"></b><span id="arenaTitle"></span></div>
+      </div>
+      <div class="exchange">
+        <div class="speaker-row"><span class="speaking" id="speaking">…</span><canvas class="wave" id="waveArena" width="900" height="90"></canvas></div>
+        <p class="caption" id="caption" aria-live="polite"></p>
+        <p class="you-said" id="youSaid"></p>
+        <div class="toasts" id="toasts" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="moves" id="moves"></div>
+      <div class="talk-row">
+        <button class="talk" id="talkArena"><span class="talk-dot"></span><span class="talk-label">TAP TO TALK</span><kbd>space</kbd></button>
+      </div>
+      <form class="typed slim" id="arenaForm">
+        <input id="arenaText" type="text" maxlength="600" autocomplete="off" placeholder="or type your reply" aria-label="Type your reply">
+        <button class="ghost" type="submit">Send</button>
+      </form>
+      <div class="sys">
+        <button class="ghost" id="btnHands" aria-pressed="false" title="Opens the mic by itself after each reply and sends when you stop talking">Hands-free: off</button>
+        <button class="ghost" id="btnMute" aria-pressed="false">Mute mic</button>
+        <button class="ghost" id="btnSkip">Skip voice</button>
+        <button class="ghost danger" id="btnStop">Stop match</button>
+        <button class="ghost" id="btnReset">Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. RESULTS -->
+  <section class="screen" id="s-results">
+    <div class="results">
+      <p class="eyebrow" id="resEyebrow">Final</p>
+      <h2 id="resHeadline"></h2>
+      <div class="res-grid">
+        <div class="res-score">
+          <div class="portrait md" id="resPortrait"></div>
+          <div class="res-nums"><span class="n human" id="resHuman">0</span><span class="dash">:</span><span class="n ai" id="resAi">0</span></div>
+          <p class="res-vs" id="resVs"></p>
+          <ol class="res-rounds" id="resRounds"></ol>
+        </div>
+        <div class="res-card">
+          <p class="label">Your fighter type</p>
+          <p class="archetype" id="resArchetype"></p>
+          <p class="label">Your strongest argument</p>
+          <p id="resStrongest"></p>
+          <p class="label">Still unresolved</p>
+          <p id="resWeakness"></p>
+          <p class="label">Achievements</p>
+          <ul class="ach" id="resAch"></ul>
+          <blockquote id="resLine"></blockquote>
+        </div>
+      </div>
+      <p class="fine">Game score from a separate Grok referee using the same rules for both sides. It judges how the argument went, not who is right.</p>
+      <div class="row">
+        <button class="primary big" id="btnRematch">REMATCH</button>
+        <button class="ghost" id="btnNewOpp">New opponent</button>
+        <button class="ghost gold" data-go="home">Take Gavel Home</button>
+        <button class="ghost" id="btnDone">Done</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHASE 3: TAKE GAVEL HOME -->
+  <section class="screen" id="s-home">
+    <div class="home">
+      <div class="home-copy">
+        <p class="eyebrow">Take Gavel home</p>
+        <h1>The debate<br>doesn&rsquo;t end here.</h1>
+        <p class="sub">10 opponents. 10 worldviews. One human.</p>
+        <p class="say">Scan a code with your phone camera. Then try saying: <q>objection</q> · <q>my turn</q> · <q>switch sides</q> · <q>call a witness</q> · <q>finish me</q> · <q>rematch</q></p>
+        <div class="row"><button class="ghost" id="btnHomeBack">Back</button><button class="ghost gold" data-go="prompts">Keep going: 2 more prompts</button><img class="forge" src="brand/forge-wordmark-reversed.png" alt="Forge"><span class="x">&times;</span><img class="sd-logo" src="brand/superdebate-logo.png" alt="Superdebate" onerror="this.previousElementSibling.remove(); this.remove()"></div>
+      </div>
+      <div class="home-qr">
+        <p class="cta">TAKE GAVEL HOME</p>
+        <div class="qr-pair">
+          <figure class="qr-card">
+            <figcaption><b>Grok Bot, on the go</b>For a mobile experience, use Grok Bot.</figcaption>
+            <div class="qr" id="qrBox"><p class="qr-missing">QR link not set yet.<br><small>Add GAVEL_TEMPLATE_URL to .env and restart.</small></p></div>
+            <p class="qr-how">Scan, add Gavel to your Grok Bot, start a voice call.</p>
+            <p class="qr-url" id="qrUrl"></p>
+          </figure>
+          <figure class="qr-card">
+            <figcaption><b>Any LLM, on your phone</b>For a mobile experience in the AI app you already use.</figcaption>
+            <div class="qr" id="qrBoxPhone"><p class="qr-missing">No network.<br><small>Connect this Mac to Wi-Fi and reopen this screen.</small></p></div>
+            <p class="qr-how">Scan to download <b>gavel-mobile.md</b>. Attach it to a chat in Claude, ChatGPT or Gemini and turn on voice. Setup steps are inside.</p>
+            <p class="qr-url" id="qrUrlPhone" hidden></p>
+          </figure>
+          <figure class="qr-card">
+            <figcaption><b>At home</b>For the gamified experience, scan this file and plug it into any LLM.</figcaption>
+            <div class="qr" id="qrBoxFile"><p class="qr-missing">No network.<br><small>Connect this Mac to Wi-Fi and reopen this screen.</small></p></div>
+            <p class="qr-how" id="qrHowFile">Scan to download <b>gavel-home.md</b>. Attach it to a chat in any AI assistant. Setup steps are inside.</p>
+            <p class="qr-url" id="qrUrlFile" hidden></p>
+          </figure>
+        </div>
+      </div>
+      <div class="home-strip" id="homeStrip" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- KEEP GOING: follow-on prompts -->
+  <section class="screen" id="s-prompts">
+    <div class="home prompts">
+      <div class="home-copy">
+        <p class="eyebrow">Keep going</p>
+        <h1>Now build<br>your own.</h1>
+        <p class="sub">Two prompts to take further.</p>
+        <p class="say">Scan to download a file. Attach it to a new chat in Claude, ChatGPT, Gemini or Grok. Setup steps are at the top of each file.</p>
+        <div class="row"><button class="ghost" data-go="home">Back</button><img class="forge" src="brand/forge-wordmark-reversed.png" alt="Forge"><span class="x">&times;</span><img class="sd-logo" src="brand/superdebate-logo.png" alt="Superdebate" onerror="this.previousElementSibling.remove(); this.remove()"></div>
+      </div>
+      <div class="home-qr">
+        <div class="qr-pair two">
+          <figure class="qr-card">
+            <figcaption><b>Build my debater</b>&ldquo;Based on who I am, what kind of debater would I be? Help me build that character.&rdquo;</figcaption>
+            <div class="qr" id="qrBoxP1"><p class="qr-missing">Link not set.</p></div>
+            <p class="qr-how">A few questions, then your own fighter with a signature move and a weak spot. Spar against it straight away.</p>
+          </figure>
+          <figure class="qr-card">
+            <figcaption><b>Pick a new fight</b>&ldquo;What different topic would I want to build debaters for?&rdquo;</figcaption>
+            <div class="qr" id="qrBoxP2"><p class="qr-missing">Link not set.</p></div>
+            <p class="qr-how">Five topics that fit you, six debaters for the one you pick, and a game file to play it.</p>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. ROUND TRANSITION OVERLAY -->
+  <div class="overlay" id="overlay" hidden>
+    <div class="overlay-in">
+      <p class="ov-small" id="ovSmall"></p>
+      <p class="ov-big" id="ovBig"></p>
+      <p class="ov-sub" id="ovSub"></p>
+    </div>
+  </div>
+  <div class="listen-chip" id="listenChip" hidden></div>
+  <div class="notice" id="notice" role="alert" hidden></div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

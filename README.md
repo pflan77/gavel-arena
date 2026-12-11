@@ -1,69 +1,168 @@
 # Gavel Arena
 
-A voice debate fighting game for the Forge Superdebate. Two ways to run it:
+Gavel is a voice debate game about AI. You say where you stand, and it matches you with one of ten fictional opponents built to argue the other side. It was made by Forge (Chicago) for the Forge Superdebate.
 
-| | What it is | File |
-|---|---|---|
-| **Native Grok Bot (backup, and the take-home)** | Paste-in instructions for the Gavel bot. No app needed. | `gavel-v2.md` (original kept as `gavel-v1-fallback.md`) |
-| **Gavel Arena app** | Browser game on your Mac: portraits, bars, rounds, referee, results. | `npm start` |
+There are five ways to use it. Only the first needs an API key.
 
-## Run the app
+| | What you get | Needs | Jump to |
+|---|---|---|---|
+| 1 | **Gavel Arena app**: the full game in a browser, with portraits, score bars, rounds, a referee and a different voice per fighter | A Mac or PC, Node, Chrome, an xAI API key | [Install](#1-gavel-arena-app) |
+| 2 | **Gavel on Grok Bot**: voice debates on your phone | A Grok account | [Install](#2-gavel-on-grok-bot) |
+| 3 | **Gavel in any AI assistant, on your phone** | ChatGPT, Claude, Gemini or Grok | [Install](#3-gavel-in-any-ai-assistant-on-your-phone) |
+| 4 | **Gavel at home, with a scoreboard** | Any AI assistant, ideally on a laptop | [Install](#4-gavel-at-home-with-a-scoreboard) |
+| 5 | **Two follow-on prompts**: build your own debater, or a new cast for a new topic | Any AI assistant | [Install](#5-the-two-follow-on-prompts) |
+
+---
+
+## 1. Gavel Arena app
+
+### What you need
+
+- **Node.js 22 or newer.** It was built and tested on Node 26. The app has no npm dependencies, so there is no `npm install` step.
+- **Google Chrome.** The microphone features were built for Chrome.
+- **An xAI API key** (see below). Without one the app still runs, in mock mode with canned replies.
+- **Optional: `qrencode`**, only for the QR codes on the Take Gavel Home screen. On a Mac: `brew install qrencode`.
+
+### Install
 
 ```bash
-cd "/Users/patrickflanagan/Documents/Ask Chicago AI Clips/gavel-arena" && npm start
+git clone https://github.com/pflan77/gavel-arena.git
 ```
 
-Then open http://localhost:4747 in **Chrome** and allow the microphone. No install step; it has no dependencies beyond Node.
+```bash
+cd gavel-arena
+```
 
-- `.env` holds `XAI_API_KEY` (server only, git-ignored, never logged or sent to the browser) and `GAVEL_TEMPLATE_URL` (the QR destination for Take Gavel Home). Restart after editing.
-- No key, or `GAVEL_MOCK=1`: the app runs with canned replies and shows a yellow **MOCK MODE** tag and banner on every screen.
-- Hold the big button (or the space bar) to talk, release to send. Holding it while the opponent is talking cuts them off. Typing always works.
-- **Projector** button goes full screen with larger captions.
-- `http://localhost:4747/#home` opens straight to the Take Gavel Home screen.
+```bash
+cp .env.example .env
+```
 
-## How a turn works (and why)
+### Add your xAI API key
 
-Push-to-talk → xAI speech-to-text → Grok reply (text) → xAI text-to-speech, one voice per fighter. A separate Grok referee call scores each exchange in the background and never delays the reply. Chosen over the realtime speech-to-speech socket because the app, not the model, owns rounds, scores and moves, and push-to-talk is immune to a loud room.
+1. Sign in at https://console.x.ai and create an API key. API usage is billed by xAI to your account.
+2. Open the `.env` file you just created in a text editor.
+3. Put the key after `XAI_API_KEY=` on the first line, with no spaces or quotes:
 
-Measured on 2026-12-08: speech-to-text about 0.25 s, reply 0.6–1.2 s, first audio 0.2–0.4 s. End of speech to start of reply audio is about 1.2–1.6 s. The last measurement shows as a tooltip on **Skip voice** and in the browser console.
+   ```
+   XAI_API_KEY=your-key-here
+   ```
 
-Scores are validated in code: award types and point values are fixed, one exchange is scored once, 8 points a side per round at most, totals never go down, a short "I'm not sure" or "what do you mean?" scores for nobody, and achievements are decided from that validated state.
+4. Save the file. Restart the app if it is already running.
+
+Keeping the key safe:
+
+- `.env` is listed in `.gitignore`, so git will not commit it. Never put the key in `.env.example` or any other file.
+- The key stays on the server. It is never sent to the browser and never written to the log.
+- If a key is ever exposed, delete it in the xAI console and create a new one.
+
+### Run
+
+```bash
+npm start
+```
+
+Open http://localhost:4747 in Chrome and allow the microphone when asked.
+
+To check the key, models and speech are working:
+
+```bash
+node scripts/verify-live.mjs
+```
+
+### No key? Mock mode
+
+With no key, or with `GAVEL_MOCK=1` in `.env`, the app runs with canned replies and shows a yellow **MOCK MODE** tag on every screen. Useful for trying the interface before you pay for anything.
+
+### Other settings in `.env`
+
+All optional. Restart after changing any of them.
+
+| Setting | What it does |
+|---|---|
+| `PORT` | Port to serve on. Default `4747`. |
+| `GAVEL_TEMPLATE_URL` | Link behind the "Grok Bot" QR code on the Take Gavel Home screen. |
+| `GAVEL_PHONE_URL` | Download link behind the "Any LLM, on your phone" QR code. |
+| `GAVEL_FILE_URL` | Download link behind the "At home" QR code. |
+| `GAVEL_PROMPT1_URL`, `GAVEL_PROMPT2_URL` | Download links behind the two QR codes on the Keep Going screen. |
+| `GAVEL_VOICES` | Override a fighter's voice, for example `{"tad":"atlas"}`. `npm run voices` lists the choices. |
+| `GAVEL_MOCK` | Set to `1` to force mock mode. |
+
+If the phone and file links are left empty, those QR codes point at this computer's address on the local network, which only works for phones on the same Wi-Fi.
+
+### How to play
+
+- **Hands-free mode** (on by default): the microphone opens by itself when it is the player's turn and sends when they stop talking. Turn it off on the welcome screen to use the talk button or the space bar instead.
+- **Voice commands**: "objection", "my turn", "switch sides", "call a witness", "finish me".
+- Typing always works as a fallback.
+- Click **GAVEL ARENA** in the top bar to go back to the start.
+
+### External microphone
+
+Chrome keeps its own microphone choice. The app looks for a DJI wireless receiver and switches to it when it is carrying sound; otherwise it uses Chrome's default microphone. To use a different microphone, choose it in Chrome's site settings for `localhost:4747`.
+
+---
+
+## 2. Gavel on Grok Bot
+
+1. On your phone, open https://x.ai/bot/IwFsIWYP9psPEfaJs7j8F
+2. Sign in to Grok if asked, and add the bot.
+3. Start a voice chat and say where you stand on AI.
+
+**To build your own copy of the bot instead:** create a new Grok Bot and paste the contents of [`gavel-v2-compact.md`](gavel-v2-compact.md) into its instructions. That file is trimmed to fit Grok Bot's 20,000-character limit. [`gavel-v2.md`](gavel-v2.md) is the full-length version and [`gavel-v1-fallback.md`](gavel-v1-fallback.md) is the simpler original.
+
+No API key needed.
+
+## 3. Gavel in any AI assistant, on your phone
+
+1. Download [`public/take-home/gavel-mobile.md`](public/take-home/gavel-mobile.md).
+2. Open a new chat in ChatGPT, Claude, Gemini or Grok.
+3. Attach the file and send the word **start**.
+4. Switch to voice mode if your assistant has one.
+
+The file begins with these same setup steps. No API key needed.
+
+## 4. Gavel at home, with a scoreboard
+
+1. Download [`public/take-home/gavel-home.md`](public/take-home/gavel-home.md).
+2. Open a new chat in any AI assistant, ideally on a laptop.
+3. Attach the file and send the word **start**.
+
+This edition keeps rounds and a running scoreboard in the chat. No API key needed.
+
+## 5. The two follow-on prompts
+
+Each works the same way: download the file, attach it to a new chat in any AI assistant, and follow the setup steps at the top.
+
+- [`public/take-home/build-my-debater.md`](public/take-home/build-my-debater.md): "Based on who I am, what kind of debater would I be? Help me build that character."
+- [`public/take-home/build-your-own-debaters.md`](public/take-home/build-your-own-debaters.md): "What different topic would I want to build debaters for?"
+
+No API key needed.
+
+---
+
+## How the app works
+
+Speech goes to xAI speech-to-text, then to a Grok model for the reply, then to xAI text-to-speech with one voice per fighter. A separate referee call scores each exchange in the background so it never delays the reply.
+
+Scores are validated in code: award types and point values are fixed, one exchange is scored once, a side can win at most 8 points a round, totals never go down, and achievements are decided from that validated state.
 
 ## Privacy
 
-Nothing is written to disk. A match lives in memory and its transcript is wiped when the match ends (or after 30 idle minutes). Audio is sent to xAI for transcription. The server only listens on this Mac (`127.0.0.1`).
-
-## Event checklist
-
-1. Plug the Mac into power and the room audio. Open Chrome at `localhost:4747`, press **Projector**.
-2. Play one Lightning match to confirm mic, voice and volume.
-3. Put the public template link in `.env` as `GAVEL_TEMPLATE_URL=...`, restart, and scan the QR on the Take Gavel Home screen with your own phone.
-4. If the venue network drops: the page shows an error and typing or voice will fail. Switch to the native Grok Bot with `gavel-v2.md`, or `gavel-v1-fallback.md` if v2 misbehaves.
-
-## What goes home with attendees, and what stays in the Arena
-
-| Feature | Native Grok Bot (`gavel-v2.md`) | Gavel Arena app |
-|---|---|---|
-| Ten fighters, lore, fighting styles, signature moves, weak spots | Yes | Yes |
-| Matchmaking, spoken reveal, "someone else" / "random" | Yes | Yes |
-| Three rounds, lightning and extended modes | Yes (the bot keeps track) | Yes (the app keeps track) |
-| Difficulty: Casual, Contender, Final Boss | Yes, by asking | Yes, on the welcome screen |
-| Voice commands: objection, my turn, switch sides, call a witness, finish me, rematch, stop | Yes | Yes, plus buttons |
-| Scoring and achievements | Yes, judged by the bot itself, as text cards | Yes, by a separate referee call, enforced in code |
-| A different voice for each fighter | No, one bot voice | Yes |
-| Portraits, integrity bars, round animations, sound effects | No (text cards only) | Yes |
-| Guaranteed arithmetic and no double scoring | No, depends on the model | Yes |
-| Works with no laptop | Yes | No, runs on the host Mac |
+- Nothing is written to disk. A match lives in memory and its transcript is wiped when the match ends, or after 30 idle minutes.
+- Audio is sent to xAI for transcription.
+- The server accepts connections from the local network, but other devices can only fetch the take-home page, the take-home files and the logo. The game and every API route answer only to the computer it runs on.
 
 ## Tools
 
-- `npm test` runs a full match through the running server and checks scoring rules.
+- `npm test` runs a full match through the running server and checks the scoring rules.
 - `node scripts/scenario.mjs weak|strong|facts` prints a live debate for review.
 - `node scripts/verify-live.mjs` checks the key, models, speech and judging.
-- `npm run portraits -- --force` regenerates portraits (before the event only).
-- `npm run voices` lists available voices; override with `GAVEL_VOICES='{"tad":"atlas"}'` in `.env`.
+- `npm run portraits -- --force` regenerates the fighter portraits.
+- `npm run voices` lists available voices.
 
-## Not done yet
+## Not done
 
-- Animated faces and lip-sync (deferred by design).
-- Phones as players: the mic needs HTTPS, so attendees cannot open the app from the host Mac's address. It would need hosting.
+- Animated faces and lip-sync.
+- Phones as players: the microphone needs HTTPS, so the game cannot be opened from another device on the network. It would need hosting.
+
+The ten fighters are fictional characters with original portraits. They are not based on real people.

@@ -256,6 +256,10 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+server.on('error', (e) => {
+  if (e.code === 'EADDRINUSE') { console.error(`Port ${PORT} is already in use. Gavel Arena may already be running in another window. Otherwise set PORT to another number (for example 4800) in .env and start again.`); process.exit(1); }
+  throw e;
+});
 server.listen(PORT, HOST, () => {
   console.log(`Gavel Arena on http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}  ${xai.cfg.mock() ? '(MOCK MODE: no XAI_API_KEY in .env)' : `(reply: ${xai.cfg.fastModel()}, judge: ${xai.cfg.judgeModel()})`}`);
 });

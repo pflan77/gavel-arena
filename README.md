@@ -4,7 +4,7 @@ Gavel is a voice debate game about AI. You say where you stand, and it matches y
 
 There are five ways to use it. Only the first needs an API key.
 
-**No API key is included in this repo.** To run the app with real voices and replies you must create your own xAI key, and its usage is billed to your own xAI account. Steps are under [Add your xAI API key](#add-your-xai-api-key).
+**No API key is included in this repo.** To run the app with real voices and replies you must create your own xAI key, and its usage is billed to your own xAI account. Steps are under [Add your xAI API key](#step-4-add-your-xai-api-key).
 
 | | What you get | Needs | Jump to |
 |---|---|---|---|
@@ -18,28 +18,56 @@ There are five ways to use it. Only the first needs an API key.
 
 ## 1. Gavel Arena app
 
+Follow these steps and you get your own Gavel Arena link, `http://localhost:4747`, running on your own computer. It works the same as the original: same fighters, same voices, same game.
+
 ### What you need
 
-- **Node.js 22 or newer.** It was built and tested on Node 26. The app has no npm dependencies, so there is no `npm install` step.
+- **A Mac, Windows or Linux computer.**
+- **Node.js 22 or newer.** The app has no other dependencies, so there is no `npm install` step.
 - **Google Chrome.** The microphone features were built for Chrome.
-- **An xAI API key** (see below). Without one the app still runs, in mock mode with canned replies.
-- **Optional: `qrencode`**, only for the QR codes on the Take Gavel Home screen. On a Mac: `brew install qrencode`.
+- **Your own xAI API key** for real voices and replies. Without one the app still runs, in mock mode with canned replies.
 
-### Install
+### Step 1. Install Node.js
+
+Download the LTS installer from https://nodejs.org and run it. Then open a terminal (Terminal on a Mac, PowerShell on Windows) and check it worked:
+
+```bash
+node -v
+```
+
+It should print a version number of 22 or higher.
+
+### Step 2. Download Gavel Arena
+
+With git:
 
 ```bash
 git clone https://github.com/pflan77/gavel-arena.git
 ```
 
+Without git: on the GitHub page press **Code**, then **Download ZIP**, and unzip it.
+
+Then go into the folder (if you used the ZIP, the folder is named `gavel-arena-main`):
+
 ```bash
 cd gavel-arena
 ```
+
+### Step 3. Create your settings file
+
+Mac or Linux:
 
 ```bash
 cp .env.example .env
 ```
 
-### Add your xAI API key
+Windows (PowerShell):
+
+```powershell
+Copy-Item .env.example .env
+```
+
+### Step 4. Add your xAI API key
 
 You must use your own key. None is included, and nobody else's key will work for you.
 
@@ -59,19 +87,33 @@ Keeping the key safe:
 - The key stays on the server. It is never sent to the browser and never written to the log.
 - If a key is ever exposed, delete it in the xAI console and create a new one.
 
-### Run
+You can skip this step to try the app in mock mode first.
+
+### Step 5. Start it
 
 ```bash
 npm start
 ```
 
+The terminal prints `Gavel Arena on http://localhost:4747`. Leave that window open: the link works for as long as it is running. Press `Ctrl+C` to stop it.
+
+### Step 6. Open your link
+
 Open http://localhost:4747 in Chrome and allow the microphone when asked.
 
-To check the key, models and speech are working:
+To check your key, models and speech are working, open a second terminal in the same folder and run:
 
 ```bash
 node scripts/verify-live.mjs
 ```
+
+### About your link
+
+- **It is yours and it is local.** `localhost` means "this computer", so the link opens your copy only on the computer running it. Nobody else can open it, and other people's links will not open on yours.
+- **Showing it to a room:** connect that computer to a TV or projector and put Chrome on the big screen.
+- **It is not a public website.** Putting it on the internet for other people's phones would need a hosting service with HTTPS, and your key would pay for every visitor. That is not set up here.
+- **"Address already in use"** when starting means something else has port 4747. Change `PORT=4747` in `.env` to another number such as `4800`, start again, and use `http://localhost:4800`.
+- **QR codes on the Take Gavel Home screen** are optional. They need the `qrencode` tool (on a Mac: `brew install qrencode`) and your own links in `.env`, listed below.
 
 ### No key? Mock mode
 

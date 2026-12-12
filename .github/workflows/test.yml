@@ -1,0 +1,31 @@
+name: Fresh install test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    name: ${{ matrix.os }}, Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Create settings file (Mac, Linux)
+        if: runner.os != 'Windows'
+        run: cp .env.example .env
+      - name: Create settings file (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Copy-Item .env.example .env
+      - name: Start in mock mode and run a full match
+        run: node scripts/ci.mjs

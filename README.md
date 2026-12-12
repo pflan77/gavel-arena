@@ -4,6 +4,8 @@ Gavel is a voice debate game about AI. You say where you stand, and it matches y
 
 There are five ways to use it. Only the first needs an API key.
 
+**No API key is included in this repo.** To run the app with real voices and replies you must create your own xAI key, and its usage is billed to your own xAI account. Steps are under [Add your xAI API key](#add-your-xai-api-key).
+
 | | What you get | Needs | Jump to |
 |---|---|---|---|
 | 1 | **Gavel Arena app**: the full game in a browser, with portraits, score bars, rounds, a referee and a different voice per fighter | A Mac or PC, Node, Chrome, an xAI API key | [Install](#1-gavel-arena-app) |
@@ -38,6 +40,8 @@ cp .env.example .env
 ```
 
 ### Add your xAI API key
+
+You must use your own key. None is included, and nobody else's key will work for you.
 
 1. Sign in at https://console.x.ai and create an API key. API usage is billed by xAI to your account.
 2. Open the `.env` file you just created in a text editor.
